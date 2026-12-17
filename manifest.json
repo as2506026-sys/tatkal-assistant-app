@@ -1,0 +1,12 @@
+
+{
+  "name": "Tatkal Assistant",
+  "short_name": "Tatkal",
+  "description": "Tatkal Booking Assistant App",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#102b50"
+}
