@@ -1,10 +1,143 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="hi">
 <head>
-  <title>Tatkal Assistant</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>Tatkal Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3fa;font-family:Arial,sans-serif;color:#172b45}
+header{background:#102b50;color:white;padding:22px 15px;text-align:center}
+header h2{margin:0 0 8px}
+main{padding:14px;max-width:650px;margin:auto}
+.card{background:white;padding:16px;margin:12px 0;border-radius:13px;box-shadow:0 2px 9px #0001}
+h3{margin:0 0 13px;color:#174477}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccd5e1;border-radius:8px;font-size:16px}
+button{background:#1456a0;color:white;border:0;border-radius:8px;padding:12px;margin:4px 2px;font-size:15px}
+.secondary{background:#52677f}
+.green{background:#16834c}
+a{color:#075bb2}
+.timer{font-size:27px;font-weight:bold;text-align:center;color:#d04425;padding:10px}
+.small{font-size:13px;color:#64748b}
+.item{padding:10px;border-bottom:1px solid #eee}
+</style>
 </head>
 <body>
-  <h1>Welcome to Tatkal Assistant</h1>
-  <p>Your Tatkal booking assistant app.</p>
+<header>
+<h2>🚆 तत्काल असिस्टेंट</h2>
+<p>आपकी Tatkal Booking तैयारी का साथी</p>
+</header>
+<main>
+<div class="card">
+<h3>⏱️ Tatkal Countdown</h3>
+<label>यात्रा की तारीख</label>
+<input type="date" id="travel">
+<div class="timer" id="timer">समय की गणना</div>
+<p class="small">AC तत्काल: सुबह 10:00 बजे | Non-AC: सुबह 11:00 बजे</p>
+</div>
+
+<div class="card">
+<h3>🚉 ट्रेन की जानकारी</h3>
+<input id="train" placeholder="ट्रेन का नाम / नंबर">
+<input id="from" placeholder="कहाँ से">
+<input id="to" placeholder="कहाँ तक">
+<select id="class">
+<option>3A</option><option>2A</option><option>1A</option>
+<option>SL</option><option>2S</option><option>CC</option>
+</select>
+<button onclick="saveTrain()">ट्रेन जानकारी सेव करें</button>
+<div id="trainSaved"></div>
+</div>
+
+<div class="card">
+<h3>👤 यात्री की जानकारी</h3>
+<input id="pname" placeholder="यात्री का पूरा नाम">
+<input id="age" type="number" placeholder="उम्र">
+<select id="gender"><option>पुरुष</option><option>महिला</option><option>अन्य</option></select>
+<button onclick="addPassenger()">यात्री जोड़ें</button>
+<div id="passengers"></div>
+</div>
+
+<div class="card">
+<h3>✅ Booking Checklist</h3>
+<div id="checks"></div>
+</div>
+
+<div class="card">
+<h3>🎫 टिकट और PNR रिकॉर्ड</h3>
+<input id="pnr" placeholder="10 अंकों का PNR नंबर">
+<input id="ticket" placeholder="टिकट / ट्रेन का विवरण">
+<button onclick="savePNR()">रिकॉर्ड सेव करें</button>
+<div id="records"></div>
+</div>
+
+<div class="card">
+<h3>🌐 जरूरी वेबसाइट</h3>
+<p><a href="https://www.irctc.co.in/" target="_blank">IRCTC Official Website</a></p>
+<p><a href="https://www.indianrail.gov.in/" target="_blank">Indian Railways</a></p>
+</div>
+
+<div class="card">
+<h3>💳 UPI भुगतान ऐप</h3>
+<p>भुगतान के लिए अपना पसंदीदा ऐप खोलें:</p>
+<button onclick="location.href='tez://upi'">Google Pay</button>
+<button onclick="location.href='phonepe://'">PhonePe</button>
+<button onclick="location.href='paytmmp://'">Paytm</button>
+<button onclick="location.href='bhim://'">BHIM</button>
+<p class="small">भुगतान IRCTC के आधिकारिक निर्देशों के अनुसार करें।</p>
+</div>
+
+<p class="small">आपकी सेव की गई जानकारी इसी ब्राउज़र में रखी जाती है। यह ऐप टिकट बुकिंग अपने आप नहीं करता।</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let passengers=JSON.parse(localStorage.passengers||"[]");
+let records=JSON.parse(localStorage.records||"[]");
+function render(){
+$("passengers").innerHTML=passengers.map((p,i)=>`<div class="item">${p.name} | ${p.age} वर्ष | ${p.gender} <button class="secondary" onclick="removeP(${i})">हटाएँ</button></div>`).join("");
+$("records").innerHTML=records.map(r=>`<div class="item">${r.pnr} - ${r.ticket}</div>`).join("");
+}
+function addPassenger(){
+let name=$("pname").value.trim(),age=$("age").value;
+if(!name||!age){alert("नाम और उम्र भरें");return}
+passengers.push({name,age,gender:$("gender").value});
+localStorage.passengers=JSON.stringify(passengers);
+$("pname").value="";$("age").value="";render();
+}
+function removeP(i){passengers.splice(i,1);localStorage.passengers=JSON.stringify(passengers);render()}
+function saveTrain(){
+let t={train:$("train").value,from:$("from").value,to:$("to").value,class:$("class").value};
+localStorage.train=JSON.stringify(t);
+$("trainSaved").textContent="ट्रेन की जानकारी सेव हो गई।";
+}
+function savePNR(){
+let pnr=$("pnr").value.trim(),ticket=$("ticket").value.trim();
+if(!/^\d{10}$/.test(pnr)){alert("सही 10 अंकों का PNR डालें");return}
+records.push({pnr,ticket});
+localStorage.records=JSON.stringify(records);
+$("pnr").value="";$("ticket").value="";render();
+}
+let tasks=["IRCTC लॉगिन तैयार रखें","यात्री की जानकारी जाँचें","ट्रेन और क्लास जाँचें","भुगतान का साधन तैयार रखें","नेटवर्क और इंटरनेट जाँचें"];
+$("checks").innerHTML=tasks.map(t=>`<div class="item"><label><input type="checkbox" style="width:auto;margin:0 8px 0 0"> ${t}</label></div>`).join("");
+function countdown(){
+let d=$("travel").value;
+if(!d){$("timer").textContent="यात्रा की तारीख चुनें";return}
+let now=new Date(),target=new Date(d+"T10:00:00");
+let diff=target-now;
+if(diff<=0){$("timer").textContent="बुकिंग समय आ गया / बीत गया";return}
+let h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
+$("timer").textContent=h+" घंटे "+m+" मिनट "+s+" सेकंड";
+}
+setInterval(countdown,1000);
+$("travel").addEventListener("change",countdown);
+render();
+if(localStorage.train){
+let t=JSON.parse(localStorage.train);
+$("train").value=t.train;$("from").value=t.from;$("to").value=t.to;$("class").value=t.class;
+$("trainSaved").textContent="पहले की ट्रेन जानकारी लोड हुई।";
+}
+</script>
 </body>
 </html>
